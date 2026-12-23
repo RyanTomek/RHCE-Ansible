@@ -1,0 +1,41 @@
+---
+- name: Configure LVM storage on node2
+  hosts: node2
+  become: true
+
+  tasks:
+      - name: Create physical volume
+        community.general.lvm_pv:
+          device: /dev/sda
+          state: present
+
+      - name: Create volume group
+        community.general.lvg:
+          vg: vg_data
+          pvs: /dev/sda
+          state: present
+
+      - name: Create logical volume
+        community.general.lvol:
+          vg: vg_data
+          lv: lv_data
+          size: 15g
+          state: present
+
+      - name: Create XFS filesystem
+        community.general.filesystem:
+          fstype: xfs
+          dev: /dev/vg_data/lv_data
+
+      - name: Create mount point
+        ansible.builtin.file:
+          path: /data
+          state: directory
+          mode: '0755'
+
+      - name: Mount data filesystem
+        ansible.posix.mount:
+          path: /data
+          src: /dev/vg_data/lv_data
+          fstype: xfs
+          state: mounted
