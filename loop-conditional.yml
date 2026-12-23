@@ -1,0 +1,27 @@
+
+---
+- name: Practice loops and conditionals with Ansible Navigator
+  hosts: node1
+  become: true
+
+  vars:
+    create_marker: false 
+
+  tasks:
+    - name: Create directories using a loop
+      ansible.builtin.file:
+        path: "/opt/rhce-demo/{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - alpha
+        - beta
+        - gamma
+
+    - name: Create marker file if condition is true
+      ansible.builtin.file:
+        path: /opt/rhce-demo/conditional-file.txt
+        state: touch
+        mode: '0644'
+      when: create_marker
+
