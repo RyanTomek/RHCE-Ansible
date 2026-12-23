@@ -1,0 +1,66 @@
+---
+- name: Install and start firewalld on all servers
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Install firewalld
+      ansible.builtin.dnf:
+        name: firewalld
+        state: present
+
+    - name: Start and enable firewalld
+      ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+
+
+- name: Configure firewall for webservers
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Allow HTTP traffic
+      ansible.posix.firewalld:
+        port: 80/tcp
+        zone: public
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Allow HTTPS traffic
+      ansible.posix.firewalld:
+        port: 443/tcp
+        zone: public
+        permanent: true
+        immediate: true
+        state: enabled
+
+
+- name: Configure firewall for databases
+  hosts: databases
+  become: true
+
+  tasks:
+    - name: Allow PostgreSQL traffic
+      ansible.posix.firewalld:
+        port: 5432/tcp
+        zone: public
+        permanent: true
+        immediate: true
+        state: enabled
+
+- name: Configure firewall for testing servers
+  hosts: testing
+  become: true
+
+  tasks:
+    - name: Allow SSH traffic
+      ansible.posix.firewalld:
+        service: ssh
+        port:  22/tcp  
+        zone: public
+        permanent: true
+        immediate: true
+        state: enabled
