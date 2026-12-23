@@ -1,0 +1,36 @@
+
+---
+- name: Practice register, debug, msg, and dictionary loops
+  hosts: node3
+  become: true
+
+  vars:
+    rhce_directories:
+      logs: /var/log/rhce-practice
+      backups: /var/backups/rhce-practice
+      scripts: /opt/rhce-practice/scripts
+      configs: /opt/rhce-practice/configs
+
+  tasks:
+
+    - name: Create directories using a dictionary loop
+      ansible.builtin.file:
+        path: "{{ item.value }}"
+        state: directory
+        mode: '0755'
+      loop: "{{ rhce_directories | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      register: directory_results
+
+    - name: Display results of directory creation
+      ansible.builtin.debug:
+        msg: "Directory {{ item.item.key }} at {{ item.item.value }} changed: {{ item.changed }}"
+      loop: "{{ directory_results.results }}"
+      loop_control:
+        label: "{{ item.item.key }}"
+
+    - name: Display final summary
+      ansible.builtin.debug:
+        msg: "Successfully processed {{ directory_results.results | length }} directories on {{ inventory_hostname }}."
+
