@@ -1,0 +1,11 @@
+---
+- name: Create developer group
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Create developers group
+      ansible.builtin.group:
+        name: developers
+        gid:  5000
+        state: present
