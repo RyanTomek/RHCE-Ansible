@@ -1,0 +1,16 @@
+---
+- name: Install and configure Apache on all servers
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Install Apache web server
+      ansible.builtin.dnf:
+        name: httpd
+        state: present
+
+    - name: Start and enable Apache web server
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: true
